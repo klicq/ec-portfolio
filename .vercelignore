@@ -1,0 +1,10 @@
+.audit
+.taste-skill
+review
+tests
+dist
+node_modules
+.env*
+.git
+*.log
+QA.md

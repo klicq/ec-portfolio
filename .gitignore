@@ -1,0 +1,8 @@
+node_modules/
+.audit/
+.taste-skill/
+dist/
+review/
+.env*
+.vercel/
+.DS_Store

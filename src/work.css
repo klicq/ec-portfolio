@@ -1,0 +1,249 @@
+.work {
+  background: #c9c3b8;
+  transition: background-color 0.45s ease;
+}
+.work:has([data-pick='field-dispatch'][aria-pressed='true']) {
+  background: #adc1bb;
+}
+.work:has([data-pick='stock-ledger'][aria-pressed='true']) {
+  background: #b6c7ad;
+}
+.work:has([data-pick='document-desk'][aria-pressed='true']) {
+  background: #c6c1d7;
+}
+.work:has([data-pick='makers-cart'][aria-pressed='true']) {
+  background: #dab09a;
+}
+.work:has([data-pick='living-catalogue'][aria-pressed='true']) {
+  background: #d3bc9f;
+}
+.collection {
+  padding-block: calc(var(--header) + 3.8vw) 5.5vw;
+  min-height: 100svh;
+}
+.collection-top,
+.caption,
+.filters,
+.entry,
+.entry button,
+.open {
+  display: flex;
+  align-items: center;
+}
+.collection-top,
+.caption {
+  justify-content: space-between;
+  gap: 2em;
+}
+.collection-top {
+  align-items: flex-end;
+  margin-bottom: 4vw;
+}
+.collection h1 {
+  font-size: clamp(65px, 8vw, 180px);
+  line-height: 0.98;
+}
+.collection h1 sup {
+  font-size: 0.22em;
+  margin-left: 0.5em;
+  line-height: 1.9;
+  letter-spacing: -0.04em;
+}
+.filters {
+  gap: 4px;
+}
+.filters button {
+  border-radius: 36px;
+  padding: 0.58em 1.2em;
+  min-height: 44px;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+.filters button:hover {
+  background: #ffffff42;
+}
+.filters button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.exhibit {
+  display: grid;
+  grid-template-columns: 37% 57%;
+  gap: 6%;
+  align-items: start;
+}
+.directory {
+  border-top: 1px solid #191b1960;
+}
+.entry {
+  border-bottom: 1px solid #191b1960;
+}
+.entry button {
+  flex: 1;
+  text-align: left;
+  gap: 1.2em;
+  padding: clamp(0.82em, 1.17vw, 1.5em) 0;
+}
+.entry button > span:first-child {
+  letter-spacing: 0;
+  font-size: 0.87em;
+  line-height: 1.7;
+  align-self: flex-start;
+}
+.label {
+  font-size: clamp(26px, 2.32vw, 52px);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  transition: transform 0.35s var(--out);
+}
+.label small {
+  display: block;
+  font-size: clamp(14px, 1.02vw, 22px);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  margin-top: 0.36em;
+}
+.open {
+  justify-content: center;
+  width: 2.8em;
+  height: 2.8em;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  transition: background 0.24s var(--out);
+}
+.open svg {
+  transition: transform 0.25s var(--out);
+}
+.entry [aria-pressed='true'] + .open {
+  background: var(--accent);
+}
+.open:hover svg {
+  transform: translate(2px, -2px);
+}
+.entry button:is(:hover, [aria-pressed='true']) .label {
+  transform: translateX(0.23em);
+}
+.plates {
+  position: sticky;
+  top: 4vw;
+  scroll-margin-top: 15px;
+}
+.presentation {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 1.5;
+}
+.surround {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.capture {
+  position: relative;
+  width: 68%;
+  border: 4px solid #282725;
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow: 0 12px 44px #171c2e50;
+  transition: transform 0.5s var(--out);
+}
+.presentation:hover .capture {
+  transform: scale(1.04);
+}
+.caption {
+  margin-top: 2vw;
+}
+.caption h2 {
+  font-size: clamp(32px, 3vw, 64px);
+}
+.caption p {
+  margin-top: 0.6em;
+  max-width: 42ch;
+}
+.caption .button {
+  flex: none;
+}
+.collection .note {
+  margin-top: 3.5em;
+}
+@media (max-width: 1050px) {
+  .caption {
+    align-items: start;
+    flex-direction: column;
+    gap: 1.2em;
+  }
+  .exhibit {
+    grid-template-columns: 39% 57%;
+    gap: 4%;
+  }
+  .collection h1 {
+    font-size: 7.4vw;
+  }
+}
+@media (max-width: 800px) {
+  .collection {
+    padding-block: calc(var(--header) + 24px) 52px;
+  }
+  .collection h1 {
+    font-size: 12vw;
+  }
+  .collection-top {
+    flex-direction: column;
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 23px;
+  }
+  .exhibit {
+    display: flex;
+    flex-direction: column;
+    gap: 38px;
+  }
+  .directory {
+    width: 100%;
+    order: 2;
+  }
+  .plates {
+    position: static;
+    width: 100%;
+  }
+  .caption {
+    margin-top: 24px;
+  }
+  .caption p {
+    max-width: 56ch;
+  }
+  .filters button {
+    font-size: 15px;
+    padding: 0.56em 1em;
+  }
+  .entry button {
+    padding: 1em 0;
+  }
+  .capture {
+    width: 76%;
+    border-width: 2px;
+    border-radius: 6px;
+  }
+  .entry .label {
+    font-size: 25px;
+  }
+  .entry .label small {
+    font-size: 14px;
+  }
+  .entry button {
+    gap: 16px;
+  }
+  .collection .note {
+    margin-top: 2em;
+  }
+}
+@media (max-width: 380px) {
+  .filters button {
+    padding-inline: 0.86em;
+  }
+}

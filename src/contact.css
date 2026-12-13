@@ -1,0 +1,181 @@
+.contact {
+  background: #c9b9ae;
+}
+.brief {
+  padding-block: calc(var(--header) + 4vw) var(--air);
+}
+.invitation {
+  display: grid;
+  grid-template-columns: 55% 1fr;
+  column-gap: 6%;
+  align-items: end;
+  margin-bottom: 5vw;
+}
+.invitation h1 {
+  font-size: min(8.7vw, 167px);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.invitation p,
+.lost p {
+  font-size: clamp(20px, 1.68vw, 36px);
+  line-height: 1.3;
+  letter-spacing: -0.039em;
+  max-width: 36ch;
+}
+.invitation a {
+  margin-top: 1em;
+  grid-column: 2;
+  justify-self: start;
+  overflow-wrap: anywhere;
+}
+.stationery {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 44% 47%;
+  gap: 9%;
+}
+.draft {
+  padding-top: 1.5em;
+  border-top: 1px solid #151a194d;
+}
+.draft label {
+  display: flex;
+  gap: 1.1em;
+  line-height: 1.16;
+  align-items: baseline;
+  font-size: clamp(23px, 2.1vw, 46px);
+  letter-spacing: -0.052em;
+}
+.draft label span {
+  font-size: 0.56em;
+  letter-spacing: 0;
+}
+.draft select,
+.draft textarea {
+  padding: 1em 0;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-bottom: 1px solid #151a1966;
+  border-radius: 0;
+  width: 100%;
+  margin: 1em 0 2.3em;
+  max-width: 100%;
+  resize: vertical;
+}
+.draft textarea::placeholder {
+  color: #524640;
+}
+.draft textarea:last-of-type {
+  margin-bottom: 1em;
+}
+.letter {
+  position: sticky;
+  top: 3vw;
+  background: #dfd3b9;
+  box-shadow: 0 1.5vw 4vw -2vw #48200b4a;
+  min-width: 0;
+}
+.desk {
+  height: clamp(160px, 15vw, 390px);
+}
+.desk img {
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+}
+.paper {
+  padding: clamp(28px, 3.4vw, 66px);
+}
+.paper h2 {
+  font-size: clamp(46px, 4vw, 96px);
+}
+.paper .note {
+  margin-top: 1em;
+}
+#summary {
+  margin: 1.35em 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-height: 38vh;
+  overflow: auto;
+  padding-block: 4px;
+}
+.exports {
+  gap: 0.6em 1.6em;
+  flex-wrap: wrap;
+}
+.feedback {
+  min-height: 2em;
+  margin-top: 0.7em;
+  font-weight: 620;
+}
+.lost {
+  padding-block: calc(var(--header) + var(--air)) 32vw;
+  isolation: isolate;
+  position: relative;
+  background: #bdb6cd;
+  text-align: center;
+}
+.lost p {
+  margin: 1.3em auto;
+}
+.lost img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  mask-image: linear-gradient(#0002, #0004 55%, #000 75%);
+}
+@media (max-width: 1000px) {
+  .invitation {
+    display: block;
+  }
+  .invitation p {
+    max-width: 45ch;
+    margin-top: 1em;
+  }
+  .stationery {
+    gap: 5%;
+    grid-template-columns: 45% 50%;
+  }
+}
+@media (max-width: 800px) {
+  .brief {
+    padding-top: calc(var(--header) + 30px);
+  }
+  .invitation {
+    margin-bottom: 42px;
+  }
+  .invitation h1 {
+    font-size: 13.4vw;
+  }
+  .invitation p {
+    font-size: 19px;
+  }
+  .stationery {
+    display: block;
+  }
+  .letter {
+    margin-top: 40px;
+    position: static;
+  }
+  .desk {
+    height: 42vw;
+  }
+  .paper {
+    padding: 26px 22px;
+  }
+  .draft select,
+  .draft textarea {
+    margin-top: 0.7em;
+  }
+  .lost {
+    padding-bottom: 70vw;
+  }
+  .lost h1 {
+    font-size: 16vw;
+  }
+}
