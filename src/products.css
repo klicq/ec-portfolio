@@ -614,3 +614,23 @@
 .next-up:has(a[href*='document-desk']):after {
   background: linear-gradient(#ddd8ce60, #dfd9cd75 50%, transparent 86%);
 }
+/* Let longer translated words keep the same two-line composition. */
+@media (min-width: 651px) {
+  :lang(de).enquiry .type h1 {
+    font-size: min(8.25vw, 162px);
+  }
+  :lang(it).enquiry .type h1 {
+    font-size: min(10vw, 188px);
+  }
+  :lang(fr).documents .type h1 {
+    font-size: min(8.3vw, 164px);
+  }
+}
+@media (max-width: 650px) {
+  :lang(fr).documents .type h1 {
+    font-size: 14.4vw;
+  }
+  :lang(de).enquiry .type h1 {
+    font-size: 17.6vw;
+  }
+}

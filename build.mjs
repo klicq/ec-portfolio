@@ -7,10 +7,11 @@ import { home } from './src/home.mjs'
 import { project } from './src/project.mjs'
 import { work } from './src/work.mjs'
 import { contact, missing } from './src/contact.mjs'
+import { editions, alternates } from './src/editions.mjs'
 import { page } from './src/ui.mjs'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-const routes = [home(), work(), ...projects.map(project), contact()]
+const routes = []
 const output = 'dist'
 const old = await lstat(output).catch((e) => {
   if (e.code !== 'ENOENT') throw e
@@ -82,24 +83,36 @@ async function social(path, feature) {
     .jpeg({ quality: 89 })
     .toFile('dist' + path + 'share.jpg')
 }
-for (const route of routes) {
-  const dir = 'dist' + route.path
-  await mkdir(dir, { recursive: true })
-  await writeFile(dir + 'index.html', page(route))
-  await social(
-    route.path,
-    projects.find((p) => p.path === route.path) ||
-      (route.path === '/contact/' ? projects[3] : route.path === '/work/' ? projects[1] : projects[0]),
-  )
+for (const ctx of editions) {
+  const pages = [home(ctx), work(ctx), ...ctx.projects.map((p) => project(p, ctx)), contact(ctx)]
+  for (const route of pages) {
+    const dir = 'dist' + route.path
+    await mkdir(dir, { recursive: true })
+    await writeFile(dir + 'index.html', page(route, ctx))
+    routes.push({ path: route.path, neutral: route.path.slice(ctx.base.length) })
+    if (!ctx.base)
+      await social(
+        route.path,
+        projects.find((p) => p.path === route.path) ||
+          (route.path === '/contact/' ? projects[3] : route.path === '/work/' ? projects[1] : projects[0]),
+      )
+  }
+  await writeFile('dist' + ctx.base + '/404.html', page(missing(ctx), ctx))
 }
-await writeFile('dist/404.html', page(missing()))
 const origin = studio.origin
 if (origin)
   await writeFile(
     'dist/sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${routes.map((r) => '<url><loc>' + origin + r.path + '</loc></url>').join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${routes
+  .map(
+    ({ path, neutral }) =>
+      `<url><loc>${origin + path}</loc>${alternates(neutral)
+        .map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${origin + href}"/>`)
+        .join('')}</url>`,
+  )
+  .join('\n')}
 </urlset>`,
   )
 await writeFile(

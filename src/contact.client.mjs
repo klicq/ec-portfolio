@@ -1,3 +1,4 @@
+const labels = JSON.parse(document.querySelector('#messages').textContent)
 const subject = document.querySelector('#subject')
 const summary = document.querySelector('#summary')
 const copy = document.querySelector('#copy')
@@ -11,7 +12,11 @@ const hero = document.querySelector('.desk img')
 function refresh() {
   const note = processNote.value.trim(),
     outcome = goal.value.trim()
-  const text = [subject.value, note && 'Current process\n' + note, outcome && 'Desired change\n' + outcome]
+  const text = [
+    subject.value,
+    note && labels.current + '\n' + note,
+    outcome && labels.desired + '\n' + outcome,
+  ]
     .filter(Boolean)
     .join('\n\n')
   summary.textContent = text
@@ -19,7 +24,11 @@ function refresh() {
   download.href = 'data:text/plain;charset=utf-8,' + encoded
   if (email)
     email.href =
-      address + '?subject=' + encodeURIComponent('Project enquiry — ' + subject.value) + '&body=' + encoded
+      address +
+      '?subject=' +
+      encodeURIComponent(labels.subject + ' — ' + subject.value) +
+      '&body=' +
+      encoded
   feedback.textContent = ''
 }
 subject.addEventListener('change', () => {
@@ -32,15 +41,50 @@ for (const field of [goal, processNote]) field.addEventListener('input', refresh
 copy.onclick = async () => {
   try {
     await navigator.clipboard.writeText(summary.textContent)
-    feedback.textContent = 'Copied to your clipboard.'
+    feedback.textContent = labels.copied
   } catch {
     const range = document.createRange()
     range.selectNodeContents(summary)
     const selection = getSelection()
     selection.removeAllRanges()
     selection.addRange(range)
-    feedback.textContent = 'Text selected. Use your device’s copy command or download the file.'
+    feedback.textContent = labels.selected
   }
+}
+// Use a one-time, same-tab handoff. No draft text enters the URL or a network request.
+const transfer = 'extracompass:brief'
+for (const link of document.querySelectorAll('.language-list a:not([aria-current])')) {
+  link.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    if (!processNote.value && !goal.value && !subject.selectedIndex) return
+    try {
+      sessionStorage.setItem(
+        transfer,
+        JSON.stringify({
+          target: link.pathname,
+          expires: Date.now() + 30000,
+          index: subject.selectedIndex,
+          note: processNote.value,
+          goal: goal.value,
+        }),
+      )
+    } catch {
+      /* Browsers with storage disabled still support the language links. */
+    }
+  })
+}
+try {
+  const raw = sessionStorage.getItem(transfer)
+  sessionStorage.removeItem(transfer)
+  const saved = raw && JSON.parse(raw)
+  if (saved?.target === location.pathname && saved.expires > Date.now()) {
+    subject.selectedIndex = saved.index
+    processNote.value = saved.note
+    goal.value = saved.goal
+    subject.dispatchEvent(new Event('change'))
+  }
+} catch {
+  /* A fresh brief needs no storage. */
 }
 window.addEventListener('pageshow', refresh)
 refresh()

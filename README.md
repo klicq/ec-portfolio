@@ -1,6 +1,6 @@
 # ExtraCompass
 
-A static English website for an independent software studio. The build creates nine browser-ready routes, a custom 404 page, font files, social images and screenshot close-ups. Production requires only the contents of `dist/`. There is no application server, database, tracking script or sibling repository dependency.
+ExtraCompass serves businesses worldwide. Its static website has 36 public routes, nine each in English, Italian, French and German. It also includes a translated 404 page, local fonts, social images and screenshot close-ups. Production requires only the contents of `dist/`. There is no application server, database, tracking script or sibling repository dependency.
 
 ## Local development
 
@@ -35,7 +35,15 @@ Set these build-time variables in the shell or hosting project. Neither is requi
 | `SITE_URL` | The approved HTTPS origin without a path. Enables canonicals, absolute sharing URLs and `sitemap.xml`, which is referenced in `robots.txt`. With no origin, social image paths remain relative. |
 | `STUDIO_EMAIL` | The confirmed enquiry address. Enables a visible email link and an email draft. The visitor reviews and sends in their own mail app. Until configured, visitors can copy or save a brief and reply to a proposal. |
 
-The contact page collects no contact identifiers, makes no submission request and writes no browser storage. Its text stays in the page until the visitor copies, downloads or opens an email draft. Hosting logs, the receiving mailbox and future analytics require separate privacy review.
+The contact page makes no submission request. Switching languages in the same tab temporarily transfers the draft through `sessionStorage`. The destination removes it on arrival and ignores drafts older than 30 seconds. No draft text goes into a URL or network request. If browser storage is blocked, copy the brief before switching languages. Hosting logs and the receiving mailbox require separate privacy review.
+
+## Language editions
+
+English stays at the root. Italian uses `/it/`, French `/fr/` and German `/de/`. All four editions use the same project slugs, image IDs and demo configuration. The language menu preserves the page, catalogue filters, active slide, workflow step and section anchor. Visitors choose their language explicitly. The site never infers region or redirects by IP.
+
+- `src/editions.mjs` associates the language names, paths and Open Graph locales with each translation. `src/locales/{en,it,fr,de}.mjs` holds page copy, metadata, controls and live feedback.
+- `src/catalogue.mjs` contains the English project content. The other editions use `src/locales/{it,fr,de}-projects.mjs` keyed by layout and screenshot ID. Each screen stores its title, alternative text and explanation. Original software captures retain their source language.
+- `npm run check` verifies the shared content structure, translated screen descriptions, asset references, alternate links and page metadata. With `SITE_URL` set, all 36 pages have self-canonicals and reciprocal language alternates in the HTML and sitemap, with English as `x-default`.
 
 ## Maintaining the work
 
@@ -44,7 +52,6 @@ The contact page collects no contact identifiers, makes no submission request an
 - Match each `cover` and `steps` entry to a screen ID, alt text and an accurate explanation. Lens rectangles use an 800px-wide coordinate system. Detail zoom origins are in `src/project.mjs`. The six small exercises have markup in `src/experiments.mjs` and local logic in `src/project.client.mjs`. They do not call the applications.
 - The 33 browser views came from isolated local runs of the six applications in Chrome at 1440 × 960 and 1.3 device scale. Development indicators were hidden. The Modena purchase sequence records receipt of 12 of 36 units. Some walkthroughs show related features across different records. Keep the working titles visible in the captures distinct from public project names.
 - Store replacements under `public/screens/` as `id.webp` (1872 × 1248), `id-sm.webp` (800px wide) and `id-thumb.webp` (180px wide). The generated architectural, industrial and interior settings in `public/art/` are separate editorial artwork. All interface details are taken from the screen collection.
-- For Italian, French and Portuguese, keep the same project IDs, separate the copy in page templates and browser controls into locale dictionaries, translate the alt text and build locale-prefixed routes with corresponding canonicals and language links. Only English is active.
 
 ## Hosting and pre-launch checks
 

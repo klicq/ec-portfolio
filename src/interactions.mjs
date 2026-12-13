@@ -1,3 +1,22 @@
+// Some static hosts always use the root error document, even for localized paths.
+async function translateError() {
+  const lang = location.pathname.split('/')[1]
+  const choice = [...document.querySelectorAll('.language-list a')].find((a) => a.hreflang === lang)
+  if (!choice || document.documentElement.lang === lang) return
+  try {
+    const response = await fetch(choice.pathname + '404.html')
+    const error = new DOMParser().parseFromString(await response.text(), 'text/html')
+    if (error.documentElement.lang !== lang || !error.querySelector('.lost')) return
+    document.documentElement.lang = lang
+    document.title = error.title
+    document.querySelector('meta[name="description"]').content =
+      error.querySelector('meta[name="description"]').content
+    document.body.replaceWith(error.body)
+  } catch {
+    /* Leave the original error page usable offline. */
+  }
+}
+if (document.body.classList.contains('missing')) await translateError()
 const one = (s, el = document) => el.querySelector(s)
 const all = (s, el = document) => [...el.querySelectorAll(s)]
 const motion = matchMedia('(prefers-reduced-motion: no-preference)')
@@ -73,6 +92,59 @@ if (viewer) {
       e.offsetY / img.clientHeight,
     )
 }
+
+// Preserve public selections when switching the language of a page.
+const languages = one('.languages')
+const trigger = one('summary', languages)
+const links = all('a[hreflang]', languages)
+function matchView() {
+  const filter = one('[data-filter][aria-pressed=true]')?.dataset.filter
+  const step = one('.sequence [data-pick][aria-pressed=true],.receipt-stage [data-pick][aria-pressed=true]')
+  const pos = Number(one('.position b')?.textContent)
+  for (const a of links) {
+    const url = new URL(a.pathname, location.origin)
+    url.hash = location.hash
+    if (filter && filter !== 'all') url.searchParams.set('type', filter)
+    if (step && step.dataset.pick !== (step.closest('.receipt-stage') ? '1' : '0'))
+      url.searchParams.set('step', step.dataset.pick)
+    if (pos > 1) url.searchParams.set('slide', pos)
+    a.href = url.pathname + url.search + url.hash
+  }
+}
+languages.addEventListener('toggle', () => {
+  if (languages.open) {
+    expand(false)
+    matchView()
+  }
+})
+languages.addEventListener('click', (e) => {
+  const a = e.target.closest('a')
+  if (!a) return
+  if (a.hasAttribute('aria-current') && !document.body.classList.contains('missing')) {
+    e.preventDefault()
+    trigger.focus()
+  }
+  languages.open = false
+})
+for (const event of ['click', 'focusin'])
+  document.addEventListener(event, (e) => {
+    if (!languages.contains(e.target)) languages.open = false
+  })
+languages.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    languages.open = false
+    trigger.focus()
+    return
+  }
+  if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+    e.preventDefault()
+    languages.open = true
+    const current = links.indexOf(document.activeElement)
+    const next = e.key === 'ArrowDown' ? current + 1 : current === -1 ? links.length - 1 : current - 1
+    links[(next + links.length) % links.length].focus()
+  }
+})
+
 // One set of controls can coordinate a changing capture, explanation and measurement.
 for (const group of all('[data-switch]')) {
   const buttons = all('[data-pick]', group),
@@ -92,7 +164,10 @@ for (const group of all('[data-switch]')) {
       }
     }
   }
-  pick((one('[data-initial]', group) || panels[0]).dataset.panel, false)
+  const step = new URLSearchParams(location.search).get('step')
+  const selected =
+    group.matches('.sequence,.receipt-stage') && panels.find((panel) => panel.dataset.panel === step)
+  pick((selected || one('[data-initial]', group) || panels[0]).dataset.panel, false)
   for (const b of buttons) b.onclick = () => pick(b.dataset.pick, true)
 }
 document.documentElement.classList.add('enhanced')

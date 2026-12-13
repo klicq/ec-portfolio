@@ -14,6 +14,8 @@ export async function scenarios(create, name, base) {
   await p.keyboard.press('Tab')
   // Playwright's Windows WebKit build tabs through controls and skips links by default.
   if (name === 'webkit') {
+    assert(await q('.languages summary').evaluate((el) => el.matches(':focus')))
+    await p.keyboard.press('Tab')
     assert(await q('.lens-0').evaluate((el) => el.matches(':focus')))
     await q('.skip').focus()
   }

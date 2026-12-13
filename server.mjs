@@ -77,7 +77,8 @@ http
       } else if (pathname.endsWith('/')) throw Error()
       serve(req, res, 200, file, await readFile(file))
     } catch {
-      const fallback = await readFile(resolve(root, '404.html')).catch(() =>
+      const locale = req.url.match(/^\/(it|fr|de)(?:\/|$)/)?.[1] || ''
+      const fallback = await readFile(resolve(root, locale, '404.html')).catch(() =>
         Buffer.from('Page unavailable'),
       )
       serve(req, res, 404, '404.html', fallback)

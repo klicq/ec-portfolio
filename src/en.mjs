@@ -15,11 +15,6 @@ export const studio = {
   locale: 'en',
   origin,
   email,
-  title: 'Independent software studio',
-  pitch: 'An independent software studio building custom systems for complex business operations.',
-  disclosure:
-    'Independent software showcases using synthetic records. Names inside the interfaces are working titles.',
-  nav: ['Work', 'Expertise', 'Studio', 'Start a project'],
   areas: [
     [
       'Manufacturing & quality',

@@ -41,7 +41,7 @@ async function change(delta) {
   root.querySelector('.position b').textContent = String(current + 1).padStart(2, '0')
   root.querySelector('.position i').style.setProperty('--position', current)
   root.querySelector('[role=status]').textContent =
-    feature.querySelector('.credit span').textContent + ', ' + (current + 1) + ' of ' + slots.length
+    feature.querySelector('.credit span').textContent + ', ' + (current + 1) + ' / ' + slots.length
 }
 for (const b of root.querySelectorAll('[data-turn]')) b.onclick = () => change(Number(b.dataset.turn))
 root.addEventListener('keydown', (e) => {
@@ -105,3 +105,6 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
     parallax()
   })
 }
+const selectedSlide = Number(new URLSearchParams(location.search).get('slide'))
+if (Number.isInteger(selectedSlide) && selectedSlide > 1 && selectedSlide <= slots.length)
+  change(selectedSlide - 1)

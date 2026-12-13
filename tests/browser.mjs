@@ -2,16 +2,19 @@ import { chromium, firefox, webkit } from 'playwright'
 import { AxeBuilder } from '@axe-core/playwright'
 import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import { projects } from '../src/catalogue.mjs'
+import { editions } from '../src/editions.mjs'
+import { languageChecks } from './languages.mjs'
 import { scenarios } from './scenarios.mjs'
 
 const base = process.env.STUDIO_URL || 'http://127.0.0.1:4173'
-const routes = [
-  ['home', '/'],
-  ['work', '/work/'],
-  ['contact', '/contact/'],
-  ...projects.map((p) => [p.slug, p.path]),
-]
+const routes = editions.flatMap(({ base, code, projects }) =>
+  [
+    ['home', base + '/'],
+    ['work', base + '/work/'],
+    ['contact', base + '/contact/'],
+    ...projects.map((p) => [p.slug, p.path]),
+  ].map(([name, path]) => [base ? code + '-' + name : name, path, code]),
+)
 const sizes = [
   [360, 740],
   [390, 844],
@@ -56,9 +59,10 @@ for (const name of names) {
       const page = await create()
       for (const [width, height] of sizes) {
         await page.setViewportSize({ width, height })
-        for (const [slug, path] of routes) {
+        for (const [slug, path, code] of routes) {
           const response = await page.goto(path)
           assert.equal(response.status(), 200, path)
+          assert.equal(await page.locator('html').getAttribute('lang'), code)
           const result = await page.evaluate(async () => {
             await document.fonts.ready
             const root = document.documentElement
@@ -78,6 +82,9 @@ for (const name of names) {
               ['.mast .brand', '.mast .button'],
               ['.mast .button', '.menu'],
               ['.mast nav', '.mast .button'],
+              ['.mast nav', '.languages'],
+              ['.mast .brand', '.languages'],
+              ['.mast .button', '.languages'],
               ['.mast .brand', '.mast nav'],
             ]) {
               const a = rect(first),
@@ -138,7 +145,10 @@ for (const name of names) {
       }
       await page.context().close()
     }
-    if (!process.env.LAYOUT_ONLY) await scenarios(create, name, base)
+    if (!process.env.LAYOUT_ONLY) {
+      await scenarios(create, name, base)
+      await languageChecks(create)
+    }
   } catch (e) {
     problems.push([name, e.stack])
   } finally {
