@@ -33,20 +33,25 @@ export function createWorker(deliver = submitEnquiry) {
       if (url.pathname !== '/api/enquiry') return env.ASSETS.fetch(request)
       const headers = Object.fromEntries(request.headers)
       headers.host = url.host
+      let stage
       const status = await submit({
         method: request.method,
         headers,
         ip: request.headers.get('CF-Connecting-IP') || 'unknown',
         read: () => readJSON(request),
+        onFailure: (code) => { stage = code },
         // Keep development and preview requests out of the owner's response sheet.
         canDeliver: url.origin === 'https://extracompass.com',
       })
+      // An upstream failure is a failed dependency. Avoid a generic proxy
+      // error page replacing the JSON acknowledgement on gateway errors.
       return Response.json({ sent: status === 200 }, {
-        status,
+        status: stage ? 424 : status,
         headers: {
           'Cache-Control': 'no-store',
           'X-Content-Type-Options': 'nosniff',
           'Referrer-Policy': 'strict-origin-when-cross-origin',
+          ...(stage ? { 'X-Enquiry-Stage': stage } : {}),
           ...(status === 405 ? { Allow: 'POST' } : {}),
         },
       })

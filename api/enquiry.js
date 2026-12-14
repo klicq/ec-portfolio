@@ -1,4 +1,4 @@
-import { submitEnquiry } from '../src/google-form.mjs'
+import { FormFailure, submitEnquiry } from '../src/google-form.mjs'
 import { salesTopics } from '../src/topics.mjs'
 
 const methods = new Map([['email', 'Email'], ['phone', 'Phone'], ['whatsapp', 'WhatsApp']])
@@ -50,7 +50,7 @@ async function readInput(req) {
 export function createEnquiryService(deliver = submitEnquiry) {
   // A short per-instance burst limit. No enquiry contents are stored here.
   const attempts = new Map()
-  return async function submit({ method, headers, ip, read, canDeliver = true }) {
+  return async function submit({ method, headers, ip, read, canDeliver = true, onFailure }) {
     if (method !== 'POST') return 405
     if (!/^application\/json(?:;|$)/i.test(headers['content-type'] || '')) return 415
     if (Number(headers['content-length']) > enquiryLimit) return 413
@@ -75,8 +75,11 @@ export function createEnquiryService(deliver = submitEnquiry) {
     if (!canDeliver) return 503
     try {
       return await deliver(enquiryData) ? 200 : 503
-    } catch {
-      // Keep upstream errors and customer data out of the browser response.
+    } catch (error) {
+      if (error instanceof FormFailure) {
+        onFailure?.(error.stage)
+        return error.status
+      }
       return 502
     }
   }

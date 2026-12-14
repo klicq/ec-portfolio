@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { createEnquiryHandler } from '../api/enquiry.js'
 import { submitEnquiry } from '../src/google-form.mjs'
+import { createWorker } from '../worker.mjs'
 import { editions } from '../src/editions.mjs'
 
 const input = {
@@ -30,6 +31,86 @@ const questions = [249319124, 1896739072, 608789594, 1923420851, 1764532535, 110
 const page = '<form action="' + form + '/formResponse?hl=en">' +
   questions.map((id) => '<div data-params="[[' + id + ',null]]"></div>').join('') +
   '<input type="hidden" name="fbzx" value="-12501"></form>'
+
+async function simulate(request) {
+  const worker = createWorker(data => submitEnquiry(data, request))
+  return worker.fetch(new Request('https://extracompass.com/api/enquiry', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+  }))
+}
+
+test('A temporary read failure retries once and never duplicates the save', async () => {
+  for (const first of ['network', 408, 503]) {
+    const calls = []
+    const r = await simulate(async (url, options) => {
+      calls.push(options.method || 'GET')
+      assert.equal(options.redirect, 'manual')
+      if (calls.length === 1) {
+        if (first === 'network') throw new TypeError('disconnected')
+        return new Response(null, { status: first })
+      }
+      if (calls.length === 2) return new Response(page)
+      assert.equal(url, form + '/formResponse?hl=en')
+      return new Response('Your response has been recorded.')
+    })
+    assert.deepEqual(calls, ['GET', 'GET', 'POST'])
+    assert.equal(r.status, 200)
+    assert.equal(r.headers.get('X-Enquiry-Stage'), null)
+  }
+})
+
+test('Read failures stop before sending data, with bounded retries and fixed diagnostics', async () => {
+  for (const [status, location, count, code] of [
+    [403, '', 1, 'read-http-403'], [429, '', 1, 'read-http-429'], [500, '', 2, 'read-http-500'],
+    [302, 'https://accounts.google.com/signin', 1, 'read-signin'],
+    [302, 'https://consent.google.com/', 1, 'read-consent'],
+    [302, 'https://www.google.com/sorry/index?private=value', 1, 'read-challenge'],
+    [307, 'https://other.example.test/?private=value', 1, 'read-redirect'],
+  ]) {
+    const calls = []
+    const r = await simulate(async (url, options) => {
+      calls.push([url, options.method, options.body])
+      return new Response(null, { status, headers: { Location: location } })
+    })
+    assert.deepEqual(calls, Array(count).fill([form + '/viewform?hl=en', undefined, undefined]))
+    assert.equal(r.status, 424)
+    assert.equal(r.headers.get('X-Enquiry-Stage'), code)
+    assert.deepEqual(await r.json(), { sent: false })
+  }
+})
+
+test('Uncertain saves never retry or expose upstream details', async () => {
+  for (const [problem, code] of [
+    ['network', 'save-network'], [503, 'save-http-503'], [307, 'save-redirect'], [200, 'confirm'],
+  ]) {
+    const calls = []
+    const r = await simulate(async (url, options) => {
+      calls.push(options.method || 'GET')
+      if (!options.method) return new Response(page)
+      if (problem === 'network') throw new TypeError(input.contact)
+      return new Response(input.message, { status: problem, headers: { Location: 'https://example.test/secret' } })
+    })
+    assert.deepEqual(calls, ['GET', 'POST'])
+    assert.equal(r.status, 424)
+    assert.equal(r.headers.get('X-Enquiry-Stage'), code)
+    assert.deepEqual(await r.json(), { sent: false })
+  }
+})
+
+test('A read timeout allows one more read, a save timeout never resends', async (t) => {
+  t.mock.method(AbortSignal, 'timeout', () => AbortSignal.abort())
+  for (const stage of ['read', 'save']) {
+    const calls = []
+    const r = await simulate(async (url, options) => {
+      calls.push(options.method || 'GET')
+      if (stage === 'save' && !options.method) return new Response(page)
+      options.signal.throwIfAborted()
+    })
+    assert.deepEqual(calls, stage === 'read' ? ['GET', 'GET'] : ['GET', 'POST'])
+    assert.equal(r.status, 424)
+    assert.equal(r.headers.get('X-Enquiry-Stage'), stage + '-timeout')
+  }
+})
 
 test('Each enquiry maps to seven plain text fields and a single Google submission', async (t) => {
   const responses = []
