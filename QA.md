@@ -1,5 +1,25 @@
 # ExtraCompass production review
 
+## Cloudflare candidate
+
+The isolated build used Node 22.23.4 and Wrangler 4.173.1. All 15 checks passed after a lockfile install. The 120 routes and 12 localized error pages include 33 current interface captures. The clean repeat build produced identical static files.
+
+Chrome 158, WebKit 27.2 and Firefox 162 checked each route at 360, 390, 768, 1024, 1440 and 1920 pixels. Initial navigation required HTTP 200. The reload check at 1024 pixels also accepted cache revalidation and confirmed the language, heading and URL. The Chrome suite ran the configured axe checks on all 120 routes at 390 and 1440 pixels. The suite reported no outstanding failures.
+
+The browser tests exercised direct links, Studio navigation, the language picker, local examples and resets, keyboard interaction, draft transfer, and success and failure messages for the form. The first round of desktop and mobile link tests used local routing in all three engines.
+
+## Live demo links, 14 December 2026
+
+All six showcase links are now enabled in the local portfolio build. Chrome opened all six production applications in new tabs from the home carousel, Work selection or a case-study header. Each opened the expected origin, brand and guided tour with no opener reference. The original portfolio selection remained intact. Build tests check localized labels, production links and case-study destinations in all 12 languages. A focused home layout check at 11 widths caught a Russian label collision. The shortened label passed all 132 width and language combinations. The portfolio itself remains unpublished.
+
+## Enquiries and release checks
+
+The published Google Form accepted a read-only page request with all seven question identifiers present. The bundled Worker test used an isolated response fixture to check one simulated submission, confirmation, rejected redirects and blocked delivery from preview and local origins. It sent no real responses. An authorised production enquiry and confirmation in Google Forms are still pending.
+
+Physical devices, portfolio hosting performance, apex DNS, certificates and the www redirect remain release checks. WebKit here is a Playwright build on Windows.
+
+## Earlier Node preview
+
 13 December 2026 · Local Windows preview of the static `dist/` build · Node 22.17.1 · npm 10.9.2
 
 ## Browser validation

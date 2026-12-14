@@ -50,6 +50,7 @@
   letter-spacing: -0.04em;
 }
 .filters {
+  flex: none;
   gap: 4px;
 }
 .filters button {
@@ -156,16 +157,23 @@
   transform: scale(1.04);
 }
 .caption {
-  margin-top: 2vw;
+  margin-top: clamp(16px, 1.4vw, 32px);
 }
-.caption h2 {
+.plate-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: clamp(18px, 1.5vw, 32px);
+}
+.plate-heading h2 {
   font-size: clamp(32px, 3vw, 64px);
 }
 .caption p {
-  margin-top: 0.6em;
   max-width: 42ch;
 }
-.caption .button {
+.case-link {
   flex: none;
 }
 .collection .note {
@@ -175,7 +183,7 @@
   .caption {
     align-items: start;
     flex-direction: column;
-    gap: 1.2em;
+    gap: 0.5em;
   }
   .exhibit {
     grid-template-columns: 39% 57%;
@@ -245,5 +253,18 @@
 @media (max-width: 380px) {
   .filters button {
     padding-inline: 0.86em;
+  }
+}
+
+@media (max-width: 520px) {
+  .plate-heading {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .plate-heading h2 {
+    font-size: clamp(25px, 6.9vw, 34px);
+  }
+  .caption {
+    margin-top: 16px;
   }
 }

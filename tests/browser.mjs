@@ -10,6 +10,7 @@ const base = process.env.STUDIO_URL || 'http://127.0.0.1:4173'
 const routes = editions.flatMap(({ base, code, projects }) =>
   [
     ['home', base + '/'],
+    ['studio', base + '/studio/'],
     ['work', base + '/work/'],
     ['contact', base + '/contact/'],
     ...projects.map((p) => [p.slug, p.path]),
@@ -56,8 +57,8 @@ for (const name of names) {
   }
   try {
     if (!process.env.ACTIONS_ONLY) {
-      const page = await create()
       for (const [width, height] of sizes) {
+        const page = await create()
         await page.setViewportSize({ width, height })
         for (const [slug, path, code] of routes) {
           const response = await page.goto(path)
@@ -78,6 +79,8 @@ for (const name of names) {
               ['.mast', '.type'],
               ['.machine', '.credit'],
               ['.credit>a', '.reel'],
+              ['.credit .demo-link', '.reel'],
+              ['.credit>a', '.credit .demo-link'],
               ['.type', '.pile'],
               ['.mast .brand', '.mast .button'],
               ['.mast .button', '.menu'],
@@ -137,13 +140,16 @@ for (const name of names) {
           }
           if (width === 1024) {
             const r = await page.reload()
-            assert.equal(r.status(), 200)
+            // WebKit and Firefox expose the cache revalidation status on a reload.
+            assert([200, 304].includes(r.status()), path + ' refresh ' + r.status())
+            assert.equal(await page.locator('html').getAttribute('lang'), code)
+            assert.equal(await page.locator('h1').count(), 1)
             assert.equal(page.url(), base + path)
           }
         }
+        await page.context().close()
         console.log(width + 'px checked', problems.length + ' issues so far')
       }
-      await page.context().close()
     }
     if (!process.env.LAYOUT_ONLY) {
       await scenarios(create, name, base)

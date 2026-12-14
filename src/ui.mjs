@@ -27,6 +27,12 @@ export const esc = (value) =>
     .replaceAll('"', '&quot;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
+export function demoLink(p, m, content) {
+  if (!p.liveUrl) return ''
+  const label = [m.visit, p.brand, m.newTab].map(esc).join(' · ')
+  return `<a class="${content ? 'main-screen' : 'button demo-link'}" href="${esc(p.liveUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${label}">${content || esc(m.visit) + icon('go')}</a>`
+}
+
 const artWidths = {
   inspection: 1586,
   valve: 1672,
@@ -67,7 +73,7 @@ export function page(
   const neutral = path.slice(base.length)
   const address = s.origin ? s.origin + path : ''
   const brand = `<a href="${base}/" class="brand" aria-label="${s.name} · ${m.home}"><img src="/icon.svg" width="45" height="36" alt="">${s.wordmark}</a>`
-  const nav = `<a href="${base}/work/">${m.work}<sup>${num(projects.length)}</sup></a><a href="${base}/#expertise">${m.expertise}</a><a href="${base}/#studio">${m.studio}</a>`
+  const nav = `<a href="${base}/work/">${m.work}<sup>${num(projects.length)}</sup></a><a href="${base}/#expertise">${m.expertise}</a><a href="${base}/studio/">${m.studio}</a>`
   const contact = base + '/contact/'
   const header = `<a class="skip" href="#main">${m.skip}</a>
  <header class="mast edge">${brand}

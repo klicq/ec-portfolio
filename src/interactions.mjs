@@ -99,11 +99,14 @@ const trigger = one('summary', languages)
 const links = all('a[hreflang]', languages)
 function matchView() {
   const filter = one('[data-filter][aria-pressed=true]')?.dataset.filter
+  const project = one('.directory [data-pick][aria-pressed=true]')?.dataset.pick
   const step = one('.sequence [data-pick][aria-pressed=true],.receipt-stage [data-pick][aria-pressed=true]')
   const pos = Number(one('.position b')?.textContent)
   for (const a of links) {
     const url = new URL(a.pathname, location.origin)
-    url.hash = location.hash
+    // Only the catalogue uses a fragment for selection. Section anchors cause
+    // the browser to jump back down after a reader returns to the header.
+    if (project) url.hash = project
     if (filter && filter !== 'all') url.searchParams.set('type', filter)
     if (step && step.dataset.pick !== (step.closest('.receipt-stage') ? '1' : '0'))
       url.searchParams.set('step', step.dataset.pick)

@@ -6,3 +6,15 @@ review/
 .env*
 .vercel/
 .DS_Store
+
+# Local tools, build outputs and credentials
+.wrangler/
+!.env.example
+.dev.vars*
+*.tsbuildinfo
+playwright-report/
+test-results/
+qa/
+.verify.mjs
+out/
+.next/

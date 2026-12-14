@@ -1,14 +1,15 @@
-import { icon, link, esc, image, shot, frame, viewer, num } from './ui.mjs'
+import { icon, link, demoLink, esc, image, shot, frame, viewer, num } from './ui.mjs'
 
 function feature(p, m) {
   const { layout, title, cover, lenses } = p
+  const screen = shot(cover, '(max-aspect-ratio: 1/1) 70vw, 78vh', true)
   return `<div class="feature ${layout}">
    <picture class="setting">
     ${layout === 'inspection' ? '<source media="(max-width: 600px) and (orientation: portrait)" srcset="/art/inspection-portrait.webp">' : ''}
     ${image(layout, '', '', false, '(max-aspect-ratio: 1/1) 142vw, 100vw')}
    </picture>
    <div class="machine">
-    <a class="main-screen" href="${p.path}" aria-label="${m.open} · ${title}">${shot(cover, '(max-aspect-ratio: 1/1) 70vw, 78vh', true)}</a>
+    ${demoLink(p, m, screen) || `<a class="main-screen" href="${p.path}" aria-label="${m.open} · ${p.brand} · ${title}">${screen}</a>`}
     ${lenses
       .map(
         (
@@ -21,8 +22,8 @@ function feature(p, m) {
       )
       .join('')}
    </div>
-   <div class="credit edge"><a href="${p.path}"><span>${title}</span>${p.discipline}</a>
-    ${link(p.path, m.view, 'go', 'project-link')}</div>
+   <div class="credit edge"><a href="${p.path}"><span>${title}</span>${p.label}</a>
+    ${demoLink(p, m) || link(p.path, m.view, 'go', 'project-link')}</div>
   </div>`
 }
 
@@ -78,6 +79,24 @@ function expertise({ projects, m, base, areas }) {
     })
     .join('')}</div></section>`
 }
+function introduction({ base, m }, heading) {
+  return `<section id="studio" class="studio pad edge">
+  ${image('dispatch', '', '', heading !== 'h1')}
+  <div><${heading}>${m.studioTitle}</${heading}><p>${m.studioIntro}</p>
+  <p>${m.process}</p>
+  ${link(base + '/contact/', m.tell)}</div>
+ </section>`
+}
+export function studioPage(ctx) {
+  return {
+    path: ctx.base + '/studio/',
+    title: ctx.m.studio + ' · ' + ctx.m.title,
+    description: ctx.m.studioIntro,
+    variant: 'about',
+    css: ['home'],
+    body: introduction(ctx, 'h1') + expertise(ctx),
+  }
+}
 export function home(ctx) {
   const { base, m } = ctx
   return {
@@ -87,12 +106,6 @@ export function home(ctx) {
     variant: 'home',
     css: ['home'],
     script: 'home',
-    body: `${theatre(ctx)}${delivery(ctx)}${expertise(ctx)}
- <section id="studio" class="studio pad edge">
-  ${image('dispatch')}
-  <div><h2>${m.studioTitle}</h2><p>${m.studioIntro}</p>
-  <p>${m.process}</p>
-  ${link(base + '/contact/', m.tell)}</div>
- </section>${viewer(m)}`,
+    body: theatre(ctx) + delivery(ctx) + expertise(ctx) + introduction(ctx, 'h2') + viewer(m),
   }
 }

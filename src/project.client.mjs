@@ -13,6 +13,13 @@ const root = document.querySelector('.demo')
 const get = (s) => root.querySelector(s)
 const status = get('[role=status]')
 const reset = get('[data-reset]')
+const language = document.documentElement.lang
+const plural = new Intl.PluralRules(language)
+function counted(number, singular, other, few) {
+  const form = plural.select(number)
+  const unit = form === 'one' ? singular : form === 'few' && few ? few : other
+  return number + (/^(zh|ja)$/.test(language) ? '' : ' ') + unit
+}
 function inspection() {
   const done = get('#done'),
     verified = get('#verified'),
@@ -77,7 +84,7 @@ function receipt() {
     const qty = Number(input.value)
     get('#physical').textContent = shipped ? 12 - qty : 12
     get('#available').textContent = 12 - qty
-    const label = qty + ' ' + (qty === 1 ? t.unit : t.units)
+    const label = counted(qty, t.unit, t.units)
     get('#units').textContent = label
     root
       .querySelectorAll('.stock i')
@@ -144,8 +151,8 @@ function enquiry() {
     )
     const count = Array.from(lines.values()).reduce((sum, n) => sum + n, 0)
     status.textContent = t.summary
-      .replace('{items}', count + ' ' + (count === 1 ? t.piece : t.pieces))
-      .replace('{lines}', lines.size + ' ' + (lines.size === 1 ? t.line : t.lines))
+      .replace('{items}', counted(count, t.piece, t.pieces, t.pieceFew))
+      .replace('{lines}', counted(lines.size, t.line, t.lines, t.lineFew))
     field.value = ''
   }
   reset.onclick = () => {

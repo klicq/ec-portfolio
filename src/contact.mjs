@@ -1,6 +1,10 @@
 import { studio as s } from './en.mjs'
 import { icon, link, esc, image, messages } from './ui.mjs'
-export function contact({ base, m, areas }) {
+import { topics } from './topics.mjs'
+
+export function contact(ctx) {
+  const { base, m } = ctx
+  const f = m.form
   return {
     path: base + '/contact/',
     title: m.start,
@@ -11,35 +15,55 @@ export function contact({ base, m, areas }) {
     body: `<section class="brief edge"><div class="invitation">
  <h1>${m.contactTitle}</h1>
  <p>${m.contactIntro}</p>
- ${s.email ? link('mailto:' + s.email, esc(s.email)) : ''}
  </div>
- <div class="stationery">
+ <form class="stationery" action="/api/enquiry" method="post" hidden>
  <div class="draft">
- <label for="subject"><span>01</span> ${m.subject}</label>
- <select id="subject"><option data-layout="inspection">${m.custom}</option>${areas.map(([name, , layout]) => `<option data-layout="${layout}">${esc(name)}</option>`).join('')}<option data-layout="documents">${esc(m.automation)}</option></select>
- <label for="process"><span>02</span> ${m.today}</label>
- <textarea id="process" rows="3" maxlength="500" placeholder="${esc(m.todayExample)}"></textarea>
- <label for="outcome"><span>03</span> ${m.change}</label>
- <textarea id="outcome" rows="3" maxlength="500" placeholder="${esc(m.changeExample)}"></textarea>
- <p class="note">${m.sensitive}</p>
+ <label for="name"><span>01</span> ${f.name}</label>
+ <input id="name" name="name" autocomplete="name" required maxlength="100">
+ <label for="company"><span>02</span> ${f.company}</label>
+ <input id="company" name="company" autocomplete="organization" maxlength="120">
+ <label for="subject"><span>03</span> ${m.subject}</label>
+ <select id="subject" name="topic">${topics(ctx).map(([id, name, layout]) =>
+    `<option value="${id}" data-layout="${layout}">${esc(name)}</option>`).join('')}</select>
+ <label for="message"><span>04</span> ${f.message}</label>
+ <textarea id="message" name="message" rows="4" maxlength="2000" required placeholder="${esc(f.hint)}"></textarea>
+ <label for="method"><span>05</span> ${f.method}</label>
+ <select id="method" name="method">
+ <option value="email">${f.email}</option><option value="phone">${f.phone}</option><option value="whatsapp">WhatsApp</option></select>
+ <div id="by-email">
+ <label for="email"><span>06</span> ${f.email}</label>
+ <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+ </div>
+ <div id="by-phone" hidden>
+ <label for="phone"><span>06</span> ${f.number}</label>
+ <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="32" disabled>
+ </div>
+ <div class="sr" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
  </div>
  <div class="letter">
  <div class="desk">${image('inspection', '', '', false)}</div>
  <div class="paper">
  <h2>${m.brief}</h2>
  <p id="summary" tabindex="0">${m.custom}</p>
- <div class="exports enhances">
- ${s.email ? link('mailto:' + s.email, m.email, 'go', 'button email') : ''}
- <button id="copy" class="${s.email ? 'action' : 'button'}">${m.copy} ${icon('copy')}</button>
- <a class="action" id="download" download="extracompass-brief.txt" href="data:text/plain,${encodeURIComponent(m.custom)}">${m.download} ${icon('down')}</a></div>
- <p class="feedback" role="status"></p>
- <p>${s.email ? m.emailText : m.reply}</p>
- <p class="note">${m.privacy}</p>
- <noscript>${m.enableBrief}</noscript>
+ <p class="note">${f.privacy}</p>
+ <button type="submit" id="send-enquiry" class="button"><span>${f.send}</span>${icon('go')}</button>
+ <div class="feedback" role="status" aria-live="polite"><span></span>
+ <a href="mailto:${s.email}" hidden>${s.email}</a></div>
+ <div class="exports">
+ <button type="button" id="copy" class="action">${m.copy} ${icon('copy')}</button>
+ <a class="action" id="download" download="extracompass-brief.txt" href="data:text/plain,">${m.download} ${icon('down')}</a>
+ </div><span id="copy-status" role="status"></span>
  </div>
- </div></div></section>${messages({ current: m.current, desired: m.desired, subject: m.enquirySubject, copied: m.copied, selected: m.selectedCopy })}`,
+ </div></form>
+ <div class="addresses">
+ ${[[m.commercial, s.email], [m.general, s.general], [m.team, s.team]]
+    .map(([label, email]) => `<a href="mailto:${email}"><span>${label}</span> <strong>${email}</strong></a>`)
+    .join('')}
+ </div>
+ </section>${messages({ ...f, copied: m.copied, selected: m.selectedCopy })}`,
   }
 }
+
 export function missing({ base, m }) {
   return {
     variant: 'missing',

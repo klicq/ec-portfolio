@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ec-portfolio",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/enquiry"
+    ]
+  },
+  "main": "worker.mjs",
+  "compatibility_flags": [
+    "fetch_redirect_error"
+  ]
+}

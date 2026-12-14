@@ -488,3 +488,18 @@
 .inspection .type h1 {
   line-height: 0.89;
 }
+
+.jump:has(.demo-link) {
+  gap: 0.5em 1.5em;
+}
+@media (max-width: 650px) {
+  .inspection .scene {
+    height: 72vw;
+  }
+}
+@media (max-width: 480px) {
+  .jump .action {
+    font-size: 15px;
+    gap: 0.5em;
+  }
+}

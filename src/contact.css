@@ -14,7 +14,7 @@
 .invitation h1 {
   font-size: min(8.7vw, 167px);
   line-height: 1.05;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 .invitation p,
 .lost p {
@@ -23,11 +23,27 @@
   letter-spacing: -0.039em;
   max-width: 36ch;
 }
-.invitation a {
-  margin-top: 1em;
-  grid-column: 2;
-  justify-self: start;
+.addresses {
+  display: grid;
+  margin-top: clamp(38px, 5vw, 84px);
+  padding-top: 1em;
+  border-top: 1px solid #151a194d;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1em 3vw;
+}
+.addresses a {
+  display: flex;
+  align-items: baseline;
+  flex-direction: column;
+  gap: 0.2em 1em;
+  flex-wrap: wrap;
+  padding-block: 0.4em;
   overflow-wrap: anywhere;
+}
+.addresses strong {
+  font-weight: 540;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .stationery {
   display: grid;
@@ -36,6 +52,7 @@
   gap: 9%;
 }
 .draft {
+  min-width: 0;
   padding-top: 1.5em;
   border-top: 1px solid #151a194d;
 }
@@ -52,15 +69,16 @@
   letter-spacing: 0;
 }
 .draft select,
+.draft input,
 .draft textarea {
-  padding: 1em 0;
+  padding: 0.7em 0;
   color: var(--ink);
   background: none;
   border: none;
   border-bottom: 1px solid #151a1966;
   border-radius: 0;
   width: 100%;
-  margin: 1em 0 2.3em;
+  margin: 0.35em 0 1.75em;
   max-width: 100%;
   resize: vertical;
 }
@@ -68,7 +86,7 @@
   color: #524640;
 }
 .draft textarea:last-of-type {
-  margin-bottom: 1em;
+  margin-bottom: 1.75em;
 }
 .letter {
   position: sticky;
@@ -95,21 +113,41 @@
   margin-top: 1em;
 }
 #summary {
-  margin: 1.35em 0;
+  margin: 1em 0;
   white-space: pre-line;
   overflow-wrap: anywhere;
-  max-height: 38vh;
+  max-height: 18svh;
   overflow: auto;
   padding-block: 4px;
 }
 .exports {
+  display: flex;
   gap: 0.6em 1.6em;
   flex-wrap: wrap;
+}
+#send-enquiry {
+  margin-top: 1.2em;
+}
+#send-enquiry:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.feedback a {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 .feedback {
   min-height: 2em;
   margin-top: 0.7em;
   font-weight: 620;
+}
+@media (min-width: 801px) and (max-height: 840px) {
+  .desk {
+    height: 17svh;
+  }
+  .paper {
+    padding-block: 24px;
+  }
 }
 .lost {
   padding-block: calc(var(--header) + var(--air)) 32vw;
@@ -143,6 +181,10 @@
   }
 }
 @media (max-width: 800px) {
+  .addresses {
+    grid-template-columns: 1fr;
+    gap: 0.4em;
+  }
   .brief {
     padding-top: calc(var(--header) + 30px);
   }
@@ -169,13 +211,25 @@
     padding: 26px 22px;
   }
   .draft select,
+  .draft input,
   .draft textarea {
-    margin-top: 0.7em;
+    font-size: 16px;
+    margin-top: 0.3em;
   }
   .lost {
     padding-bottom: 70vw;
   }
   .lost h1 {
     font-size: 16vw;
+  }
+}
+
+@media (max-width: 500px) {
+  .addresses a {
+    flex-direction: column;
+    gap: 0;
+  }
+  .addresses span {
+    font-size: 0.86em;
   }
 }

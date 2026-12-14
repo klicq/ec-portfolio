@@ -614,14 +614,19 @@
 .next-up:has(a[href*='document-desk']):after {
   background: linear-gradient(#ddd8ce60, #dfd9cd75 50%, transparent 86%);
 }
+.enquiry .discipline {
+  font-weight: 650;
+}
+.enquiry .jump {
+  max-width: 46vw;
+}
+@media (max-width: 650px) {
+  .enquiry .jump {
+    max-width: none;
+  }
+}
 /* Let longer translated words keep the same two-line composition. */
 @media (min-width: 651px) {
-  :lang(de).enquiry .type h1 {
-    font-size: min(8.25vw, 162px);
-  }
-  :lang(it).enquiry .type h1 {
-    font-size: min(10vw, 188px);
-  }
   :lang(fr).documents .type h1 {
     font-size: min(8.3vw, 164px);
   }
@@ -630,7 +635,21 @@
   :lang(fr).documents .type h1 {
     font-size: 14.4vw;
   }
-  :lang(de).enquiry .type h1 {
-    font-size: 17.6vw;
+}
+
+@media (min-width: 651px) {
+  :is(:lang(ja), :lang(nl)) .inspection .type h1 {
+    font-size: 10vw;
+  }
+  :lang(ru) .documents .type h1 {
+    font-size: 8vw;
+  }
+}
+@media (max-width: 650px) {
+  :is(:lang(nl), :lang(ru), :lang(pt), :lang(it), :lang(ja)) .case .type h1 {
+    font-size: 16vw;
+  }
+  :is(:lang(ru), :lang(sv)) .documents .type h1 {
+    font-size: 14.5vw;
   }
 }

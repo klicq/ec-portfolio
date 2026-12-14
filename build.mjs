@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { studio } from './src/en.mjs'
 import { projects } from './src/catalogue.mjs'
-import { home } from './src/home.mjs'
+import { home, studioPage } from './src/home.mjs'
 import { project } from './src/project.mjs'
 import { work } from './src/work.mjs'
 import { contact, missing } from './src/contact.mjs'
@@ -19,7 +19,7 @@ const old = await lstat(output).catch((e) => {
 if (old && !old.isDirectory()) throw Error('Expected dist to be a local build directory')
 if (old) await rm(output, { recursive: true })
 await mkdir('dist/focus', { recursive: true })
-for (const filename of ['screens', 'art', 'icon.svg'])
+for (const filename of ['screens', 'art', 'icon.svg', '_headers', '_redirects'])
   await cp('public/' + filename, 'dist/' + filename, { recursive: true })
 // Preserve the courtyard vanishing point while dropping the edges that phones crop away.
 await sharp('public/art/inspection.webp')
@@ -50,7 +50,7 @@ for (const [family, filename, alias] of [
 }
 // Lens bounds use the same 800px reference width for every capture.
 for (const p of projects) {
-  if (p.demo && !/^https:\/\/[^\s"<>]+$/.test(p.demo)) throw Error('Invalid demo URL for ' + p.slug)
+  if (p.liveUrl && !/^https:\/\/[^\s"<>]+$/.test(p.liveUrl)) throw Error('Invalid website URL for ' + p.slug)
   await Promise.all(
     p.lenses.map(({ image, box }, i) => {
       const [left, top, width, height] = box.map((v) => Math.round((v * 1872) / 800))
@@ -84,7 +84,7 @@ async function social(path, feature) {
     .toFile('dist' + path + 'share.jpg')
 }
 for (const ctx of editions) {
-  const pages = [home(ctx), work(ctx), ...ctx.projects.map((p) => project(p, ctx)), contact(ctx)]
+  const pages = [home(ctx), studioPage(ctx), work(ctx), ...ctx.projects.map((p) => project(p, ctx)), contact(ctx)]
   for (const route of pages) {
     const dir = 'dist' + route.path
     await mkdir(dir, { recursive: true })
@@ -94,7 +94,7 @@ for (const ctx of editions) {
       await social(
         route.path,
         projects.find((p) => p.path === route.path) ||
-          (route.path === '/contact/' ? projects[3] : route.path === '/work/' ? projects[1] : projects[0]),
+          (route.path === '/contact/' ? projects[3] : ['/studio/', '/work/'].includes(route.path) ? projects[1] : projects[0]),
       )
   }
   await writeFile('dist' + ctx.base + '/404.html', page(missing(ctx), ctx))

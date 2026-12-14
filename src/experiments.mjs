@@ -19,13 +19,14 @@ function dispatch({ t, run }) {
  <label><input id="cancelled" type="checkbox"> ${t.cancel}</label>
  ${run('book', t.book)}${status(t.overlap.replace('{n}', 30))}`
 }
-function receipt({ t, run }) {
+function receipt({ t, run, code }) {
+  const initialCount = '4' + (['ja', 'zh'].includes(code) ? '' : ' ') + t.units
   return `<div class="readout"><strong>Modena</strong>${t.item}</div>
  <div class="numbers"><span><b id="physical">12</b> <small>${t.physical}</small></span><span><b id="available">8</b> <small>${t.available}</small></span></div>
  <div class="stock" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
- <div class="slider"><label for="reserved">${t.reserve}</label><strong id="units">4 ${t.units}</strong></div>
+ <div class="slider"><label for="reserved">${t.reserve}</label><strong id="units">${initialCount}</strong></div>
  <input type="range" min="1" max="12" value="4" id="reserved">
- ${run('send', t.send)}${status(t.reserved.replace('{n}', 4).replace('{qty}', '4 ' + t.units))}`
+ ${run('send', t.send)}${status(t.reserved.replace('{n}', 4).replace('{qty}', initialCount))}`
 }
 function documents({ t, money, run }) {
   return `<div class="readout"><strong>${t.invoice}</strong><span>${t.example}</span></div>
@@ -68,5 +69,5 @@ export function experiment(name, { code, m }) {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     }).format(n)
-  return experiments[name]({ t, reset, run, money }) + messages({ ...t, focus: m.detail, full: m.full })
+  return experiments[name]({ code, t, reset, run, money }) + messages({ ...t, focus: m.detail, full: m.full })
 }

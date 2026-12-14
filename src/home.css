@@ -460,6 +460,12 @@
 .studio .action {
   font-size: 1.12em;
 }
+.about .studio {
+  padding-top: calc(var(--header) + clamp(42px, 5vw, 96px));
+}
+.about h1 {
+  font-size: clamp(48px, 6.6vw, 136px);
+}
 @media (max-aspect-ratio: 11/10) {
   .machine {
     width: 59vw;
@@ -858,5 +864,76 @@
   }
   .inspection .setting {
     object-position: 42% bottom;
+  }
+}
+
+/* Keep long localized titles clear of the interactive screen. */
+:lang(ja) .opening h1,
+:lang(ru) .opening h1,
+:lang(sv) .opening h1 {
+  font-size: min(8.2vw, 12svh);
+  line-height: 1.06;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  :lang(ru) .opening h1,
+  :lang(sv) .opening h1 {
+    font-size: min(16vw, 8.5svh);
+  }
+  :lang(ja) .opening h1 {
+    font-size: min(13vw, 7svh);
+  }
+}
+
+.credit .demo-link {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(16px, 1.2vw, 22px);
+}
+@media (hover: hover) {
+  .credit .demo-link:hover {
+    background: var(--accent);
+  }
+}
+@media (min-width: 761px) {
+  .credit > a:first-child {
+    max-width: 32%;
+  }
+}
+@media (max-width: 760px) {
+  .theatre:has(.demo-link) {
+    --rail: 140px;
+  }
+  .credit:has(.demo-link) {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 20px;
+  }
+  .credit:has(.demo-link) > a:first-child {
+    max-width: 100%;
+  }
+  .credit .demo-link {
+    font-size: 15px;
+  }
+  .theatre:has(.demo-link) .reel {
+    height: 44px;
+    bottom: 20px;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .feature:has(.demo-link) .machine {
+    top: 62%;
+    width: min(81vw, 39svh);
+  }
+  .feature:has(.demo-link):after {
+    background: linear-gradient(0deg, #10161ef2, #11171f95 18%, transparent 35%);
+  }
+}
+@media (max-width: 420px) {
+  .credit .demo-link {
+    font-size: 14px;
+    gap: 0.6em;
+    padding-inline: 1em;
   }
 }

@@ -31,6 +31,7 @@ export async function scenarios(create, name, base) {
     await q('.feature.' + project.layout).waitFor()
     assert.equal(await text('.credit span'), project.title)
     assert.equal(await q('.credit>a').first().getAttribute('href'), project.path)
+    assert.equal(await q('.main-screen').getAttribute('href'), project.liveUrl ?? project.path)
     await click('.lens-1')
     assert.equal(await text('#detail h2'), project.lenses[1].title)
     await click('#detail [data-close]')
@@ -46,8 +47,9 @@ export async function scenarios(create, name, base) {
   await p.keyboard.press('Escape')
   await click('.mast nav a[href="/#expertise"]')
   assert(p.url().endsWith('/#expertise'))
-  await click('footer a[href="/#studio"]')
-  assert(p.url().endsWith('/#studio'))
+  await click('footer a[href="/studio/"]')
+  await p.waitForURL('**/studio/')
+  assert.equal(await p.evaluate(() => scrollY), 0)
   await click('footer a[href="/work/"]')
   await click('[data-filter="commerce"]')
   assert.equal(await q('.entry:visible').count(), 2)
@@ -55,7 +57,7 @@ export async function scenarios(create, name, base) {
   assert.equal(await text('.plate:visible h2'), 'Living Catalogue')
   await p.reload()
   assert.equal(await text('.plate:visible h2'), 'Living Catalogue')
-  await click('.plate:visible .button')
+  await click('.plate:visible .case-link')
   await p.waitForURL('**/work/living-catalogue/')
   await p.goBack()
   assert.equal(await text('.plate:visible h2'), 'Living Catalogue')
@@ -67,7 +69,8 @@ export async function scenarios(create, name, base) {
   await click('[data-filter="all"]')
   for (const project of projects) {
     await click('[data-pick="' + project.slug + '"]')
-    assert.equal(await q('.plate:visible .button').getAttribute('href'), project.path)
+    assert.equal(await q('.plate:visible .demo-link').getAttribute('href'), project.liveUrl)
+    assert.equal(await q('.plate:visible .case-link').getAttribute('href'), project.path)
   }
   console.log('Carousel, modal, keyboard, filters and history passed')
   for (const project of projects) {
@@ -145,7 +148,8 @@ export async function scenarios(create, name, base) {
         break
     }
     await click('[data-reset]')
-    assert.equal(await q('a[href^="https://"]').count(), project.demo ? 1 : 0)
+    assert.equal(await q('a[href^="https://"]').count(), project.liveUrl ? 1 : 0)
+    if (project.liveUrl) assert.equal(await q('.jump .button').getAttribute('href'), project.liveUrl)
     console.log(project.slug, project.steps.length + ' steps and example passed')
   }
   await p.setViewportSize({ width: 390, height: 844 })
@@ -167,8 +171,9 @@ export async function scenarios(create, name, base) {
       requests.push(r.url())
   })
   await q('#subject').selectOption({ index: 2 })
-  await q('#process').fill('Preparing sample <notes> & 30% more')
-  await q('#outcome').fill('A simple report.')
+  await q('#name').fill('Sample')
+  await q('#message').fill('Preparing sample <notes> & 30% more')
+  await q('#email').fill('customer@example.test')
   const summary = await text('#summary')
   assert(summary.includes('<notes>'))
   const href = await q('#download').getAttribute('href')
@@ -178,9 +183,30 @@ export async function scenarios(create, name, base) {
     assert.equal(await readFile(await dl.path(), 'utf8'), summary)
   }
   await click('#copy')
-  await q('.feedback:not(:empty)').waitFor()
-  assert.match(await text('.feedback'), /Copied|Text selected/)
+  await q('#copy-status:not(:empty)').waitFor()
+  assert.match(await text('#copy-status'), /Copied|Text selected/)
   assert.deepEqual(requests, [])
+  let calls = 0
+  await p.route('**/api/enquiry', (route) => {
+    const payload = route.request().postDataJSON()
+    assert.equal(payload.topic, 'dispatch')
+    assert.equal(payload.contact, 'customer@example.test')
+    assert.equal(payload.method, 'email')
+    calls++
+    // Check that even a 200 response needs explicit acceptance.
+    return route.fulfill({ json: { sent: calls === 2 } })
+  })
+  await click('#send-enquiry')
+  await q('.feedback a:visible').waitFor()
+  assert.equal(await q('#message').inputValue(), 'Preparing sample <notes> & 30% more')
+  await click('#send-enquiry')
+  await q('.feedback').getByText(/has been sent/).waitFor()
+  assert(await q('#send-enquiry').isDisabled())
+  assert.equal(calls, 2)
+  await click('.menu')
+  await click('#primary a[href="/studio/"]')
+  await p.waitForURL('**/studio/')
+  assert.equal(await p.evaluate(() => scrollY), 0)
   for (const path of ['/not-a-page/', '/work/Factory-Control/']) {
     const r = await go(path)
     assert.equal(r.status(), 404)
@@ -193,7 +219,7 @@ export async function scenarios(create, name, base) {
   await animated.goto('/')
   await animated.locator('[data-turn="1"]').click()
   await animated.locator('.feature.dispatch').waitFor()
-  await animated.locator('.main-screen').click()
+  await animated.locator('.credit > a:first-child').click()
   await animated.waitForURL('**/work/field-dispatch/')
   await animated.locator('.next-up h2 a').click()
   await animated.waitForURL('**/work/stock-ledger/')

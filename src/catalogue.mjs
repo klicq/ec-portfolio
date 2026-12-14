@@ -1,9 +1,9 @@
+import { demoUrl } from './demos.mjs'
 // Build-time catalogue. A scene couples an actual capture with its operational context.
 const scene = (image, alt, title, text) => ({ image, alt, title, text })
-const local = 'React and TypeScript with Vite. Records persist in localStorage in one browser.'
 export const projects = [
   {
-    repo: 'Fabrion',
+    repo: 'ec-fabxt',
     slug: 'factory-control',
     title: 'Factory Control',
     category: 'operations',
@@ -12,24 +12,24 @@ export const projects = [
     lenses: [
       {
         image: 'plant',
-        box: [148, 399, 404, 134],
+        box: [148, 427, 404, 106],
         title: 'Production by line',
         text: 'Precision Turning has completed 84% of plan. CNC Machining is at 53%. A planner can narrow the order list to the line that needs attention.',
       },
       {
         image: 'plant',
-        box: [562, 190, 222, 155],
+        box: [562, 220, 222, 163],
         title: 'Equipment status',
         text: 'Ten of sixteen machines are running. The chart distinguishes a planned maintenance stop from idle or offline equipment.',
       },
     ],
-    demo: null,
     summary: 'Track production against plan and follow a failed inspection through to a verified fix.',
     roles: 'Production planners, inspectors and quality engineers',
     problem:
       'A batch can meet its production target and still fail inspection. The factory needs a way to trace rejected parts back to an order and forward to the person responsible for the fix.',
-    architecture: local + ' Linked orders, inspections, non-conformance reports and actions share a store.',
-    limits: 'Machine readings are illustrative. There is no sensor feed or shared factory database.',
+    heading: 'At the quality review',
+    capability: 'The production order gives the quality team a starting point for each investigation. Inspectors can trace a rejected batch to its supplier and see who owns the next action.',
+    application: 'A supervisor can distinguish work awaiting a check from a defect that has been resolved. That distinction matters when deciding which reports to close.',
     cover: scene(
       'plant',
       'Production output, machine status and quality measures for four factory lines',
@@ -68,7 +68,7 @@ export const projects = [
       'A technician can finish a repair before an engineer has checked the result. Try closing this report at each stage to see how the factory keeps those decisions separate.',
   },
   {
-    repo: 'Opervia',
+    repo: 'ec-opsxt',
     slug: 'field-dispatch',
     title: 'Field Dispatch',
     category: 'operations',
@@ -77,24 +77,24 @@ export const projects = [
     lenses: [
       {
         image: 'field',
-        box: [155, 377, 305, 137],
+        box: [155, 379, 305, 152],
         title: 'Today’s schedule',
         text: 'One visit still needs an assignment. Dispatchers can compare available slots before booking a technician.',
       },
       {
         image: 'field',
-        box: [551, 179, 230, 184],
+        box: [551, 203, 230, 163],
         title: 'Job status',
         text: 'The overview separates new jobs from booked visits. Open the work board to compare individual priorities.',
       },
     ],
-    demo: null,
     summary: 'Coordinate service requests, technician schedules and the paperwork that closes each visit.',
     roles: 'Dispatchers, service technicians and office coordinators',
     problem:
       'An urgent call changes the day’s schedule. Dispatch needs to know which technician has time, which equipment is on site and what the last visit involved.',
-    architecture: local + ' Work orders reference customers, technicians and equipment by ID.',
-    limits: 'The calendar and printouts use local records. Changes do not sync to technicians’ devices.',
+    heading: 'A record for the next call',
+    capability: 'A serial number connects a customer’s equipment to its service history. When a fault recurs, the dispatcher can check earlier work before assigning the visit.',
+    application: 'The technician’s notes also form the service report, giving the office a record to share with the customer without asking for the same details twice.',
     cover: scene(
       'field',
       'Service activity, job status, daily visits and upcoming maintenance',
@@ -136,10 +136,10 @@ export const projects = [
     ],
     insight: 'Can the team fit in one more call?',
     detail:
-      'The scheduling check compares time intervals. Two jobs can start at different times and still conflict. Completed and cancelled visits are excluded, and editing a booking never makes it conflict with itself.',
+      'A new visit starts at 10:00, half an hour before the previous job ends. Move the start time to find a full 90 minutes for the next customer.',
   },
   {
-    repo: 'Stockora',
+    repo: 'ec-stoxt',
     slug: 'stock-ledger',
     title: 'Stock Ledger',
     category: 'operations',
@@ -148,27 +148,24 @@ export const projects = [
     lenses: [
       {
         image: 'stores',
-        box: [161, 206, 408, 185],
+        box: [161, 228, 408, 182],
         title: 'Inventory movement',
         text: 'Compare incoming and outgoing units, then find the transaction behind a change in the movement log.',
       },
       {
         image: 'stores',
-        box: [581, 206, 198, 185],
+        box: [581, 228, 198, 182],
         title: 'Stock composition',
         text: 'The total inventory value is broken down by category. Filtering by site gives the buyer a more local view.',
       },
     ],
-    demo: null,
     summary: 'Follow stock from a supplier’s delivery to a warehouse balance and a customer reservation.',
     roles: 'Buyers, warehouse teams and sales coordinators',
     problem:
       'A supplier delivers a third of an order. Purchasing needs to chase the balance, the warehouse needs an accurate count and sales needs to know what it can promise.',
-    architecture:
-      local +
-      ' Inventory transactions update per-site balances and append movement records. Money uses integer cents.',
-    limits:
-      'Stock is local to this browser. There are no live supplier, carrier or accounting connections.',
+    heading: 'Planning the next purchase',
+    capability: 'A buyer can check outstanding deliveries against low stock at each warehouse before placing another order.',
+    application: 'A sales reservation also affects what can move between sites. A transfer can use the remaining units while protecting stock already promised to customers.',
     cover: scene(
       'stores',
       'Warehouse inventory values, reorder alerts and inbound and outbound quantities',
@@ -213,7 +210,7 @@ export const projects = [
       'Available stock is the physical count less current reservations. The same rule protects committed units when another warehouse requests a transfer or a stock count needs adjusting.',
   },
   {
-    repo: 'Docriva',
+    repo: 'ec-docxt',
     slug: 'document-desk',
     title: 'Document Desk',
     category: 'operations',
@@ -222,27 +219,25 @@ export const projects = [
     lenses: [
       {
         image: 'approve',
-        box: [157, 382, 306, 68],
+        box: [157, 405, 306, 65],
         title: 'Approval controls',
         text: 'An approver can ask the reviewer for a correction, reject with a reason or approve a checked record.',
       },
       {
         image: 'paper',
-        box: [521, 275, 259, 174],
+        box: [521, 296, 259, 176],
         title: 'Document categories',
         text: 'Each category has its own fields and checks. Switch templates to change what the reviewer needs to confirm.',
       },
     ],
-    demo: null,
     summary:
       'Turn incoming files into checked business records with a review queue and an approval history.',
     roles: 'Accounts teams, document reviewers and approvers',
     problem:
       'A supplier invoice might have the wrong total, a missing order reference or a number already used. Reviewers need to catch these details before handing the invoice to an approver.',
-    architecture:
-      'React, TypeScript and Vite. PDF.js reads selectable text. IndexedDB holds files and localStorage holds metadata and templates.',
-    limits:
-      'Extraction uses label rules. Scans need manual entry. There is no OCR or AI. Eight of the forty sample records include generated PDFs.',
+    heading: 'Where automation helps',
+    capability: 'A template can pick out labelled values in a text PDF. Reviewers can focus on missing references, inconsistent totals and possible duplicates.',
+    application: 'The same review process serves different departments. Accounts can check invoice figures while a purchasing team tracks the dates on supplier certificates.',
     cover: scene(
       'paper',
       'Document workload, category mix, processing history and upcoming expirations',
@@ -273,7 +268,7 @@ export const projects = [
         'approve',
         'Approval queue with actions to request correction, reject or approve',
         'Make a decision',
-        'The approver can return a record for correction, reject it with a reason or accept it. The history records status changes. Reports export approved metadata as CSV or JSON.',
+        'The approver can request a correction, give a reason for rejection or approve the invoice. The decision history stays with the document.',
       ),
       scene(
         'expiry',
@@ -287,9 +282,9 @@ export const projects = [
       'Selectable text can be matched against template labels. A scanned page needs a human to enter the values. Both paths use the same checks before a record can advance.',
   },
   {
-    repo: 'cattocraft',
+    repo: 'ec-cattocraft',
     slug: 'makers-cart',
-    title: 'Maker’s Cart',
+    title: 'CattoCraft',
     category: 'commerce',
     discipline: 'Custom ordering',
     layout: 'enquiry',
@@ -298,62 +293,61 @@ export const projects = [
         image: 'cart',
         box: [545, 9, 248, 179],
         title: 'A selection for the maker',
-        text: 'The basket saves the piece, quantity and buyer’s note until the enquiry is ready.',
+        text: 'The basket keeps the quantity and any special instructions beside the chosen piece.',
       },
       {
         image: 'craftlist',
         box: [33, 50, 180, 219],
         title: 'Marmalade Siesta',
-        text: 'Collection and mood filters give shoppers two different routes to this handmade figurine.',
+        text: 'Shoppers can find Marmalade Siesta by exploring a collection or choosing a personality.',
       },
     ],
-    demo: null,
-    summary: 'Collect a buyer’s choices and delivery needs before a maker quotes for handmade work.',
-    roles: 'Shoppers and independent makers',
+    summary: 'We designed CattoCraft as a storefront for handmade cat art. Visitors can explore the collection, describe personal touches and prepare a request for a quote.',
+    roles: 'Individual collectors, gift buyers and organisations',
     problem:
-      'A handmade piece may need a conversation about availability, timing and price. A shop still needs to capture exactly what the buyer has in mind.',
-    architecture:
-      'Next.js App Router, React and TypeScript. Localised catalogue data, a cart reducer and browser storage preserve the selection.',
-    limits: 'Enquiry confirmation is simulated. No message, payment or reservation reaches a maker.',
+      'The collection presents cat-inspired art in small batches. A gift for one person and a collection for a school can call for different colours, quantities and lead times.',
+    heading: 'A brief for the maker',
+    capability: 'An enquiry brings the design, quantity and individual requests together. The maker can assess what is possible before quoting for the work.',
+    application: 'The destination and preferred date give the studio a starting point for discussing delivery, especially for gifts and group orders.',
     cover: scene(
       'craft',
       'Handmade storefront with the resident cat and illustrated collection entrance',
-      'A small art studio',
-      'An English and Italian storefront guides customers from the maker’s introduction into a collection of handmade objects.',
+      'Inside the studio',
+      'The storefront introduces the maker and the resident cat. On a phone or a larger screen, visitors can move from the story to the collection and review their choices before contacting the studio.',
     ),
-    story: 'A request for the maker',
+    story: 'From discovery to enquiry',
     steps: [
       scene(
         'craftlist',
         'Figurines in the gallery with collection and personality tags',
         'Browse by personality',
-        'Collection, category and mood filters work together. The address holds the selection so a buyer can return to the same set of pieces.',
+        'Visitors can start with a collection or filter by personality to find a cat that reminds them of someone.',
       ),
       scene(
         'piece',
         'Marmalade Siesta product page with enquiry pricing and quantity',
         'Pick a piece',
-        'Marmalade Siesta is priced on enquiry. The product page lets the buyer specify quantity and add a note without suggesting a final price.',
+        'On the Marmalade Siesta page, customers choose a quantity and can leave a note about a preferred colour, size or detail for the maker to consider.',
       ),
       scene(
         'cart',
         'Basket drawer with the selected figurine, quantity controls and enquiry action',
         'Keep the details',
-        'A basket line keeps the item, its options and its note together. Distinct instructions stay on separate lines. A one-of-a-kind item has a quantity limit of one.',
+        'The basket pairs each piece with its quantity and note. Different instructions for the same design appear on separate lines.',
       ),
       scene(
         'letter',
         'Enquiry review with item details beside destination and preferred arrival date',
         'Prepare the enquiry',
-        'The buyer reviews the selection next to destination, preferred arrival date and contact details. Validation checks the request before the local confirmation appears.',
+        'The customer reviews the pieces and enters contact details, destination and a preferred arrival date. The request leaves availability, price and timing for the maker to confirm.',
       ),
     ],
-    insight: 'When price needs a conversation',
+    insight: 'Two gifts, two notes',
     detail:
-      'The cart distinguishes fixed prices, starting prices and items quoted on request. Its summary groups known prices by currency and leaves the open questions for the maker.',
+      'Add the same piece twice with different instructions. See how the maker can tell the gifts apart. This example sends no enquiry.',
   },
   {
-    repo: 'casa velora',
+    repo: 'ec-shopxt',
     slug: 'living-catalogue',
     title: 'Living Catalogue',
     category: 'commerce',
@@ -368,25 +362,23 @@ export const projects = [
       },
       {
         image: 'sofas',
-        box: [375, 60, 199, 244],
+        box: [375, 74, 199, 238],
         title: 'The furniture edit',
         text: 'Combine filters for material, price and designer or keep a favourite for a later visit.',
       },
     ],
-    demo: null,
     summary: 'Move from a furnished room to a specific finish, a saved selection and a delivery choice.',
     roles: 'Furniture shoppers and design buyers',
     problem:
       'People discover furniture in a room, then buy it by material, colour and size. The shopping experience needs to preserve those details when someone switches language or revisits a shortlist.',
-    architecture:
-      'Next.js static export with TypeScript, React context, localised data, URL filters and versioned browser state.',
-    limits:
-      'The catalogue is fictional and uses illustrative stock imagery. Checkout runs in memory with no payment, fulfilment or account service.',
+    heading: 'Choosing with confidence',
+    capability: 'A buyer can move from a styled room to dimensions and care instructions, then save a shortlist to compare later.',
+    application: 'Showing the finish, discount and delivery cost separately helps the buyer understand exactly which selection the price covers.',
     cover: scene(
       'casa',
       'Italian storefront with an editorial living room and collection link',
       'The room comes first',
-      'Room hotspots, designer pages and editorial collections provide several routes into a bilingual catalogue of 24 objects.',
+      'Links within the room, designer profiles and curated collections give buyers several ways into the catalogue of 24 pieces.',
     ),
     story: 'Furnishing a room',
     steps: [
@@ -394,7 +386,7 @@ export const projects = [
         'sofas',
         'English furniture listing with designer, material and colour filters',
         'Narrow the room',
-        'A buyer can switch from Italian to English on the same page. Search recognises both languages and filters combine designer, material, price and availability.',
+        'Shoppers can switch languages on the same page and narrow the selection by designer, material, price and availability.',
       ),
       scene(
         'finish',
@@ -412,19 +404,17 @@ export const projects = [
         'checkout',
         'Checkout with contact and delivery stage and selection summary',
         'Review delivery',
-        'The simulated checkout separates contact details, delivery method and final review. The summary carries the basket through the three stages.',
+        'The order summary stays visible as the buyer reviews contact details and selects delivery. This example places no order and takes no payment.',
       ),
     ],
-    insight: 'How the basket survives a return',
+    insight: 'What changes the total?',
     detail:
-      'The store checks saved product IDs, variants and quantities against the catalogue when the buyer returns. Prices, discounts and delivery are calculated in cents. Contact fields stay out of persistent storage.',
+      'Apply the 10% discount, then choose express delivery. The discount applies to the sofa alone, so the delivery charge stays the same.',
   },
 ].map((project) => ({
   ...project,
+  liveUrl: demoUrl(project.slug),
   path: '/work/' + project.slug + '/',
-  deployment: project.demo
-    ? 'Verified public demo'
-    : 'Verified locally only. Public deployment unverified.',
   assets: [project.cover, ...project.steps].map(({ image, alt }) => ({
     path: '/screens/' + image + '.webp',
     description: alt,

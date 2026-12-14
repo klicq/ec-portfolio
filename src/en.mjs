@@ -1,20 +1,11 @@
-// Public settings are supplied at build time. Leave unknown details unset.
-const origin = process.env.SITE_URL?.replace(/\/$/, '') || null
-const email = process.env.STUDIO_EMAIL || null
-if (
-  origin &&
-  (new URL(origin).origin !== origin ||
-    !origin.startsWith('https://') ||
-    /^(?:localhost|127\.|0\.|\[::1\])/.test(new URL(origin).hostname))
-)
-  throw Error('SITE_URL requires a public HTTPS origin without a path')
-if (email && !/^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(email)) throw Error('Invalid STUDIO_EMAIL')
 export const studio = {
   name: 'ExtraCompass',
   wordmark: 'extracompass',
   locale: 'en',
-  origin,
-  email,
+  origin: 'https://extracompass.com',
+  email: 'sales@extracompass.com',
+  general: 'contact@extracompass.com',
+  team: 'team@extracompass.com',
   areas: [
     [
       'Manufacturing & quality',

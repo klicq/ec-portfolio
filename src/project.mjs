@@ -1,4 +1,4 @@
-import { icon, link, esc, image, frame, viewer, num, pair } from './ui.mjs'
+import { icon, link, demoLink, image, frame, viewer, num, pair } from './ui.mjs'
 import { experiment } from './experiments.mjs'
 
 const accents = (m) => ({
@@ -10,10 +10,10 @@ function intro(p, { base, m, projects }) {
   return `<div class="prologue edge">
  ${p.layout === 'enquiry' ? '' : image(p.layout === 'inspection' ? 'valve' : p.layout, '', 'scene', false)}
  <div class="type">
- <a class="discipline" href="${base}/work/">${icon('index')} ${num(projects.indexOf(p) + 1)} &ensp; ${p.discipline}</a>
- <h1>${pair(p.title)}</h1>
+ <a class="discipline" href="${base}/work/">${icon('index')} ${num(projects.indexOf(p) + 1)} &ensp; ${p.label}</a>
+ <h1>${p.title === 'CattoCraft' ? 'Catto<em>Craft</em>' : pair(p.title)}</h1>
  <p>${p.summary}</p>
- <div class="jump">${link('#story', m.workflowLink, 'down', 'button')}${p.demo ? link(esc(p.demo), m.demoLink) : ''}</div></div>
+ <div class="jump">${demoLink(p, m)}${link('#story', m.workflowLink, 'down', p.liveUrl ? 'action' : 'button')}</div></div>
  ${accents(m)[p.layout] || ''}
  </div>`
 }
@@ -82,7 +82,7 @@ function lab(p, ctx) {
   <div class="demo" data-experiment="${p.layout}">${experiment(p.layout, ctx)}
   <noscript>${m.enable}</noscript></div>
  </section>
- <section class="tech edge"><h2>${m.built}</h2><p>${p.architecture}</p><p>${p.limits}</p></section>`
+ <section class="tech edge"><h2>${p.heading}</h2><p>${p.capability}</p><p>${p.application}</p></section>`
 }
 function next(p, { projects, base, m }) {
   const item = projects[(projects.indexOf(p) + 1) % projects.length]
@@ -95,7 +95,7 @@ function next(p, { projects, base, m }) {
 export function project(p, ctx) {
   const { m } = ctx
   return {
-    title: p.title + ' · ' + p.discipline,
+    title: p.brand + ' · ' + (p.brand === p.title ? p.discipline : p.title),
     path: p.path,
     description: p.summary,
     variant: 'case ' + p.layout,

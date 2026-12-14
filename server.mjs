@@ -4,6 +4,7 @@ import { readFile, stat, readdir } from 'node:fs/promises'
 import { watch } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { resolve, sep, extname } from 'node:path'
+import enquiry from './api/enquiry.js'
 const root = resolve('dist')
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -66,6 +67,7 @@ http
   .createServer(async (req, res) => {
     try {
       const { pathname, search } = new URL(req.url, 'http://localhost')
+      if (pathname === '/api/enquiry' || pathname === '/api/enquiry/') return await enquiry(req, res)
       let file = await find(decodeURIComponent(pathname))
       if ((await stat(file)).isDirectory()) {
         if (!pathname.endsWith('/')) {
@@ -77,7 +79,7 @@ http
       } else if (pathname.endsWith('/')) throw Error()
       serve(req, res, 200, file, await readFile(file))
     } catch {
-      const locale = req.url.match(/^\/(it|fr|de)(?:\/|$)/)?.[1] || ''
+      const locale = req.url.match(/^\/(it|fr|de|pt|es|nl|zh|ja|ru|fil|sv)(?:\/|$)/)?.[1] || ''
       const fallback = await readFile(resolve(root, locale, '404.html')).catch(() =>
         Buffer.from('Page unavailable'),
       )
